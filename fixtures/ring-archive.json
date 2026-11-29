@@ -1,0 +1,503 @@
+{
+  "format": "poe2-trade-archive",
+  "version": 1,
+  "archives": [
+    {
+      "id": "26423476-0d0c-4fea-bc1b-875fd7fcdf98",
+      "title": "戒指 · Forbidden Rites",
+      "category": "首饰",
+      "league": "Forbidden Rites",
+      "source": "https://www.pathofexile.com/trade2/search/poe2/Forbidden%20Rites/H4sIAAAAAAAACrVW246jMAz9Fz9XozhxbvzKqkIMhE6kFpgAu1NV_PuK6W4HRFPoXnjhZvvY55wELtB2Wde3kFygbjpfV5BA6_I-ZK9HB8Pu830LybcLdOfGQQJZVcAOSn_sXLi-8AUk4D6ao8999zImpMgkQyZJEOzge3bs3Yhw8hUkKNkw7O5mcU1GKamQ4BbhT2sRZcjyrg-uuIZooS0ziivYQeHbcY4Cki70btGJHf5BERObRljUZCwSX3IwQZ4POEuaI8d6fZCywNVR6q0mQo1kV4twFaXtQZUYrpKCC7RcrOOKOO5zVfZjnV92zuu-6tYNzY1FNMStWYjJeYxUPSaNRlrkqOkaqPK3rPqtPzeS0DKEdVcN-0Urw2SyTQuVWy7IKC63K2YZWqO0ZDAj8ofzh7cNTE4HeH4N7KdPyuzYLgQWbHheXiG4NEYwrmK8f2kZ40VKbZV8IJ1mmqRWike1VVZefRaLQKEM14h6iz-2Cvpl7VtE07q-qF-up7TqT68upHWZulPTndO2L0v_kZ7qot0KQswwQqMoOtq687lCw1BQVCMkLpSwUsloDWZRaiNZtA2ySJJxFFEQI4mj-PR_ROfbxyP-ndOoSEbbRKs0I0bMRgchwwVXTEvYsiY27AuPJc-mit_bdP7SNn9ctAluc1H8H53icEeA8dGN4Svz6eR-cplnnTvU4Tz7A8vy3LVtHc4vwVeH8TcsZMF386CqrvrKv_cOhvH4CYkNzJfLCQAA",
+      "notes": "从市集搜索导入。请检查条件和档案分类后保存。\n基础条件的选项使用原始代码显示；数值 0、范围和禁用状态均已保留。",
+      "sections": [
+        {
+          "name": "SEARCH SETTINGS",
+          "rows": [
+            {
+              "id": "3c4e88c7-4ee0-4c4b-9a9e-d914f0e4a2ee",
+              "text": "Seller Status",
+              "min": "securable",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "name": "type_filters",
+          "rows": [
+            {
+              "id": "c53f6b18-dcf6-41ea-af28-a8efbb644813",
+              "text": "category",
+              "min": "accessory.ring",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "b726fea1-9acc-4026-bae3-6055afd7b44f",
+              "text": "rarity",
+              "min": "nonunique",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "643fba58-f6e6-49aa-9bd8-bcf4826f7f9b",
+          "type": "AND",
+          "min": "",
+          "max": "",
+          "enabled": true,
+          "rows": [
+            {
+              "id": "fd7a1178-5931-4b31-bc59-254750da2f76",
+              "text": "# to maximum Mana",
+              "tag": "none",
+              "min": "150",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "cb62cf29-51c9-416f-99fb-ec10708f9065",
+              "text": "#% increased maximum Mana",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "e3813693-1eb4-42b0-8f4d-7d309d74a676",
+              "text": "#% increased maximum Mana",
+              "tag": "implicit",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "9ebed86d-c87e-4bf7-a23b-871e413c31ac",
+              "text": "#% increased Critical Hit Chance for Spells",
+              "tag": "fractured",
+              "min": "19",
+              "max": "",
+              "weight": "",
+              "enabled": false
+            },
+            {
+              "id": "ef9872a9-6333-47cc-8f94-d5999be1e1d4",
+              "text": "#% increased Critical Hit Chance for Spells",
+              "tag": "fractured",
+              "min": "18",
+              "max": "",
+              "weight": "",
+              "enabled": false
+            },
+            {
+              "id": "f66443b3-6c1e-467c-b045-c6e5c108f0ca",
+              "text": "#% increased Rarity of Items found",
+              "tag": "none",
+              "min": "19",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "2c6fa0d2-a2a0-4cc0-a609-1dd56225ddc3",
+              "text": "#% increased Rarity of Items found",
+              "tag": "implicit",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": false
+            },
+            {
+              "id": "42d4de56-1216-4f08-81ca-f82be846ea4b",
+              "text": "#% increased Rarity of Items found",
+              "tag": "fractured",
+              "min": "17",
+              "max": "",
+              "weight": "",
+              "enabled": false
+            },
+            {
+              "id": "d82d428b-25f5-4f9e-9932-9953fce660ca",
+              "text": "#% increased Spell Damage",
+              "tag": "none",
+              "min": "26",
+              "max": "",
+              "weight": "",
+              "enabled": false
+            },
+            {
+              "id": "c31943ea-0ede-4c7c-8aef-80fd8589b91b",
+              "text": "#% increased Spell Damage",
+              "tag": "fractured",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": false
+            },
+            {
+              "id": "acc92b9b-1e6d-4fbb-8d5a-09a8f659f29b",
+              "text": "#% increased Mana Cost Efficiency of Spells",
+              "tag": "none",
+              "min": "23",
+              "max": "",
+              "weight": "",
+              "enabled": false
+            },
+            {
+              "id": "04792271-9976-4960-aae9-0ff711801bd3",
+              "text": "#% increased Mana Cost Efficiency of Spells",
+              "tag": "fractured",
+              "min": "23",
+              "max": "",
+              "weight": "",
+              "enabled": false
+            }
+          ]
+        },
+        {
+          "id": "a8905453-de96-46fa-bb7a-3aacd81c5136",
+          "type": "COUNT",
+          "min": "2",
+          "max": "",
+          "enabled": true,
+          "rows": [
+            {
+              "id": "c23a3fac-0d6a-4c3f-88b7-e3a918871bab",
+              "text": "#% increased Cast Speed",
+              "tag": "none",
+              "min": "22",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "3a27e340-d7c3-4e2d-86e2-67ccc873e8e7",
+              "text": "#% increased Mana Regeneration Rate",
+              "tag": "none",
+              "min": "60",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "04656025-d3a1-4915-853d-5e1e5f7cda5e",
+              "text": "# to Intelligence",
+              "tag": "enchant",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "73a35c75-fa62-42d2-a036-e5b5c0d97ffe",
+              "text": "#% increased Rarity of Items found",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "id": "178f2a30-7b6e-4be5-9551-ea52fa213dff",
+          "type": "AND",
+          "min": "",
+          "max": "",
+          "enabled": true,
+          "rows": [
+            {
+              "id": "bab5c2fe-0d6a-4975-8494-c5a9c81f70ae",
+              "text": "#% to Chaos Resistance",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": false
+            },
+            {
+              "id": "ac6e1f3d-55ed-4604-9ffd-86796905fa1a",
+              "text": "#% to all Elemental Resistances",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "id": "0686864c-0e66-49f7-9f2e-d53716ef8edf",
+          "type": "WEIGHTED SUM",
+          "min": "30",
+          "max": "",
+          "enabled": true,
+          "rows": [
+            {
+              "id": "2debd8c7-0174-4529-8666-82e553cbb4c3",
+              "text": "#% increased Rarity of Items found",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "9b55aa3a-9b49-4c05-9ca0-0cd8e5436b58",
+              "text": "#% increased Rarity of Items found",
+              "tag": "implicit",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": false
+            }
+          ]
+        },
+        {
+          "id": "299dbda0-cf0b-4427-ae82-4b6b076bc918",
+          "type": "COUNT",
+          "min": "3",
+          "max": "",
+          "enabled": true,
+          "rows": [
+            {
+              "id": "a9f0ed05-e3e2-4a03-a876-2fc9db5808bb",
+              "text": "# Life Regeneration per second",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "ba794203-adce-4682-ae3b-d7c7dcb2e39c",
+              "text": "#% increased Mana Regeneration Rate",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "708b4c98-e742-4b36-abdb-8a4c7c7f8ad2",
+              "text": "Leech #% of Physical Attack Damage as Life",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "b39b01ad-95ab-44d5-a535-167e9cc342d1",
+              "text": "Leech #% of Physical Attack Damage as Mana",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "6a0e136f-b73b-4a66-8117-67ed48f523bc",
+              "text": "Gain # Life per enemy killed",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "46f8ece8-2407-4247-84ef-b54f1b2ba2b6",
+              "text": "Gain # Mana per enemy killed",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "e8ec4502-8640-413d-b6f9-421339cadacf",
+              "text": "#% increased Rarity of Items found",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": false
+            },
+            {
+              "id": "421d53de-5d64-4587-b238-8ab7ce080ff3",
+              "text": "#% increased Cast Speed",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "b54635f8-a1f8-4f41-bb40-fdac2d660aba",
+              "text": "# Empty Suffix Modifiers",
+              "tag": "pseudo",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": false
+            },
+            {
+              "id": "d017dbdd-6815-4fc5-86db-d6fa46754901",
+              "text": "# to Strength",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "21abdae8-b5b9-45eb-99ab-e88367a7ab30",
+              "text": "# to Intelligence",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "d9a16e0d-864a-4191-965d-1ff0ad66387a",
+              "text": "# to Dexterity",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "c5a349c9-e78f-4f4d-934c-f9edd3e7f9c2",
+              "text": "Minions have #% to all Elemental Resistances",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "92e97cb8-1697-4ec4-9813-eac40dca1ee5",
+              "text": "Minions have #% increased Attack and Cast Speed",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "81a884f1-0233-486b-9d0a-0e44450476b0",
+              "text": "Minions have #% increased Critical Hit Chance",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "0fdb1f5c-c447-4aa0-8989-b6b57792a573",
+              "text": "Minions have #% increased Critical Damage Bonus",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "ca5ca101-ea72-4abb-bdfd-f558b37804a5",
+              "text": "#% increased Critical Hit Chance for Spells",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "1b8cc6fb-5deb-47d5-b5bb-f0be20cb8d11",
+              "text": "#% increased Critical Spell Damage Bonus",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "04e1f163-14cc-478b-a018-85e0505b06a7",
+              "text": "Spell Skills have #% increased Area of Effect",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "bc589acd-b886-4a5c-858f-7cc88608200e",
+              "text": "Remnants can be collected from #% further away",
+              "tag": "none",
+              "min": "",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "id": "eb69f2a1-51fe-4e02-81a7-ab38c43f61a1",
+          "type": "AND",
+          "min": "",
+          "max": "",
+          "enabled": true,
+          "rows": [
+            {
+              "id": "1ae4fb50-becd-4f1c-87df-52aa33d191a0",
+              "text": "# Empty Modifiers",
+              "tag": "pseudo",
+              "min": "2",
+              "max": "",
+              "weight": "",
+              "enabled": true
+            },
+            {
+              "id": "e15f70ae-c45b-4cd0-8b48-4e0d3f4b2850",
+              "text": "# Empty Suffix Modifiers",
+              "tag": "pseudo",
+              "min": "2",
+              "max": "",
+              "weight": "",
+              "enabled": false
+            },
+            {
+              "id": "404ea110-04a5-4548-836c-f36e7a33099b",
+              "text": "# Empty Prefix Modifiers",
+              "tag": "pseudo",
+              "min": "1",
+              "max": "",
+              "weight": "",
+              "enabled": false
+            },
+            {
+              "id": "74e5534d-b195-4491-b035-7a940fe6b95c",
+              "text": "# Empty Suffix Modifiers",
+              "tag": "pseudo",
+              "min": "1",
+              "max": "",
+              "weight": "",
+              "enabled": false
+            }
+          ]
+        }
+      ],
+      "importedQuery": "{\"status\":{\"option\":\"securable\"},\"stats\":[{\"type\":\"and\",\"filters\":[{\"id\":\"explicit.stat_1050105434\",\"value\":{\"min\":150}},{\"id\":\"explicit.stat_2748665614\"},{\"id\":\"implicit.stat_2748665614\"},{\"id\":\"fractured.stat_737908626\",\"disabled\":true,\"value\":{\"min\":19}},{\"id\":\"fractured.stat_737908626\",\"disabled\":true,\"value\":{\"min\":18}},{\"id\":\"explicit.stat_3917489142\",\"value\":{\"min\":19}},{\"id\":\"implicit.stat_3917489142\",\"disabled\":true},{\"id\":\"fractured.stat_3917489142\",\"disabled\":true,\"value\":{\"min\":17}},{\"id\":\"explicit.stat_2974417149\",\"disabled\":true,\"value\":{\"min\":26}},{\"id\":\"fractured.stat_2974417149\",\"disabled\":true},{\"id\":\"explicit.stat_2653231923\",\"disabled\":true,\"value\":{\"min\":23}},{\"id\":\"fractured.stat_2653231923\",\"disabled\":true,\"value\":{\"min\":23}}]},{\"type\":\"count\",\"filters\":[{\"id\":\"explicit.stat_2891184298\",\"value\":{\"min\":22}},{\"id\":\"explicit.stat_789117908\",\"value\":{\"min\":60}},{\"id\":\"enchant.stat_328541901\"},{\"id\":\"explicit.stat_3917489142\"}],\"value\":{\"min\":2}},{\"type\":\"and\",\"filters\":[{\"id\":\"explicit.stat_2923486259\",\"disabled\":true},{\"id\":\"explicit.stat_2901986750\"}]},{\"type\":\"weight\",\"filters\":[{\"id\":\"explicit.stat_3917489142\"},{\"id\":\"implicit.stat_3917489142\",\"disabled\":true}],\"disabled\":false,\"value\":{\"min\":30}},{\"type\":\"count\",\"filters\":[{\"id\":\"explicit.stat_3325883026\"},{\"id\":\"explicit.stat_789117908\"},{\"id\":\"explicit.stat_2557965901\"},{\"id\":\"explicit.stat_707457662\"},{\"id\":\"explicit.stat_3695891184\"},{\"id\":\"explicit.stat_1368271171\"},{\"id\":\"explicit.stat_3917489142\",\"disabled\":true},{\"id\":\"explicit.stat_2891184298\"},{\"id\":\"pseudo.pseudo_number_of_empty_suffix_mods\",\"disabled\":true},{\"id\":\"explicit.stat_4080418644\"},{\"id\":\"explicit.stat_328541901\"},{\"id\":\"explicit.stat_3261801346\"},{\"id\":\"explicit.stat_1423639565\"},{\"id\":\"explicit.stat_3091578504\"},{\"id\":\"explicit.stat_491450213\"},{\"id\":\"explicit.stat_1854213750\"},{\"id\":\"explicit.stat_737908626\"},{\"id\":\"explicit.stat_274716455\"},{\"id\":\"explicit.stat_1967040409\"},{\"id\":\"explicit.stat_3482326075\"}],\"disabled\":false,\"value\":{\"min\":3}},{\"type\":\"and\",\"filters\":[{\"id\":\"pseudo.pseudo_number_of_empty_affix_mods\",\"value\":{\"min\":2}},{\"id\":\"pseudo.pseudo_number_of_empty_suffix_mods\",\"disabled\":true,\"value\":{\"min\":2}},{\"id\":\"pseudo.pseudo_number_of_empty_prefix_mods\",\"disabled\":true,\"value\":{\"min\":1}},{\"id\":\"pseudo.pseudo_number_of_empty_suffix_mods\",\"disabled\":true,\"value\":{\"min\":1}}],\"disabled\":false}],\"filters\":{\"type_filters\":{\"filters\":{\"category\":{\"option\":\"accessory.ring\"},\"rarity\":{\"option\":\"nonunique\"}}}}}"
+    }
+  ]
+}
