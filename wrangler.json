@@ -14,11 +14,7 @@
   },
   "routes": [
     {
-      "pattern": "poe2.page/market",
-      "zone_name": "poe2.page"
-    },
-    {
-      "pattern": "poe2.page/market/*",
+      "pattern": "poe2.page/market*",
       "zone_name": "poe2.page"
     }
   ],
@@ -46,11 +42,7 @@
       "preview_urls": false,
       "routes": [
         {
-          "pattern": "preview.poe2.page/market",
-          "zone_name": "poe2.page"
-        },
-        {
-          "pattern": "preview.poe2.page/market/*",
+          "pattern": "preview.poe2.page/market*",
           "zone_name": "poe2.page"
         }
       ],

@@ -1175,3 +1175,28 @@ test('preview environment adds noindex headers and wrangler.json isolates previe
   }
   assert.ok(cfg.env.preview.routes.every((r) => r.pattern.startsWith('preview.poe2.page/')));
 });
+
+test('route patterns match query strings on bare /market and worker rejects similar-prefix illegal paths', async () => {
+  const bareQuery = await request('/market?source=bookmark&x=1');
+  assert.equal(bareQuery.status, 308);
+  assert.equal(bareQuery.headers.get('location'), origin + '/market/?source=bookmark&x=1');
+
+  const cssQuery = await request('/market/login.css?v=2');
+  assert.equal(cssQuery.status, 200);
+  assert.equal(await cssQuery.text(), '/login.css');
+
+  for (const illegal of ['/marketplace', '/market-extra', '/market2', '/market.html']) {
+    assert.equal((await request(illegal)).status, 404, illegal);
+    assert.equal((await request(illegal + '?a=1')).status, 404, illegal + '?a=1');
+  }
+
+  const { readFileSync: readWrangler } = await import('node:fs');
+  const cfg = JSON.parse(readWrangler(new URL('./wrangler.json', import.meta.url), 'utf8'));
+  for (const list of [cfg.routes, cfg.env.preview.routes]) {
+    assert.ok(list.length > 0);
+    for (const r of list) {
+      assert.ok(r.pattern.endsWith('*'), `route must end with * to match query strings: ${r.pattern}`);
+      assert.ok(!r.pattern.includes('?'), `route must not contain ?: ${r.pattern}`);
+    }
+  }
+});
