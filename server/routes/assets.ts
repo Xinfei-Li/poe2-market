@@ -4,6 +4,13 @@ export async function marketAssets(req: Request, env: any, url: URL): Promise<Re
   const p = url.pathname;
   if (!['GET', 'HEAD'].includes(req.method)) return json({ error: 'Method not allowed' }, 405);
   if (p === '/' || p === '/market') return Response.redirect(url.origin + '/market/' + url.search, 308);
+  if (p === '/market/atlas' || p.startsWith('/market/atlas/')) {
+    const suffix = p.slice('/market/atlas'.length) || '/';
+    const target = ['/editor', '/editor/', '/index.html'].includes(suffix)
+      ? '/atlas/editor/'
+      : '/atlas' + suffix;
+    return Response.redirect(url.origin + target + url.search, 308);
+  }
   url.pathname = ['/market/', '/market/editor', '/market/editor/'].includes(p)
     ? '/index.html'
     : p.slice('/market'.length);

@@ -33,7 +33,7 @@ export async function authRoutes(req: Request, env: any, url: URL): Promise<Resp
       'Set-Cookie': cookie(token, 28800),
       'Cache-Control': 'no-store',
     });
-    headers.append('Set-Cookie', cookie('', 0, '/market'));
+    headers.append('Set-Cookie', cookie('', 0, '/'));
     return new Response(null, { status: 303, headers });
   }
   if (p === '/market/logout' && req.method === 'POST') {
@@ -50,7 +50,7 @@ export async function authRoutes(req: Request, env: any, url: URL): Promise<Resp
       'Set-Cookie': cookie('', 0),
       'Cache-Control': 'no-store',
     });
-    headers.append('Set-Cookie', cookie('', 0, '/market'));
+    headers.append('Set-Cookie', cookie('', 0, '/'));
     return new Response(null, { status: 303, headers });
   }
 
