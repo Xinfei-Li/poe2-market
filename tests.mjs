@@ -1200,3 +1200,20 @@ test('route patterns match query strings on bare /market and worker rejects simi
     }
   }
 });
+
+test('MIGRATION_READ_ONLY blocks market writes with 503 while keeping reads open during cutover', async () => {
+  const roEnv = { ...env, MIGRATION_READ_ONLY: '1' };
+  const getRes = await worker.fetch(new Request(origin + '/market/api/archives'), roEnv);
+  assert.equal(getRes.status, 200);
+  const postRes = await worker.fetch(
+    new Request(origin + '/market/api/archives', {
+      method: 'POST',
+      headers: { origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify(initialArchive),
+    }),
+    roEnv,
+  );
+  assert.equal(postRes.status, 503);
+  assert.equal(postRes.headers.get('x-poe2-tools-write-frozen'), '1');
+  assert.equal((await postRes.json()).code, 'MIGRATION_READ_ONLY');
+});

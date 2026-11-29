@@ -178,6 +178,23 @@ async function routeMarket(req: Request, env: any): Promise<Response> {
       return json({ error: '无效来源' }, 403);
     const authResponse = await authRoutes(req, env, url);
     if (authResponse) return authResponse;
+    if (
+      env?.MIGRATION_READ_ONLY === '1' &&
+      !['GET', 'HEAD'].includes(req.method) &&
+      (p === '/market/api/archives' || p.startsWith('/market/api/archives/') || p === '/market/api/directory-groups')
+    ) {
+      return new Response(
+        JSON.stringify({ error: '正在进行数据迁移切换，当前为只读模式，请稍后重试。', code: 'MIGRATION_READ_ONLY' }),
+        {
+          status: 503,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-Poe2-Tools-Write-Frozen': '1',
+          },
+        },
+      );
+    }
     const apiResponse = await marketApi(req, env, url);
     if (apiResponse) return apiResponse;
     if (p.startsWith('/market/api/')) return json({ error: '接口不存在' }, 404);
