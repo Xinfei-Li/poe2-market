@@ -974,3 +974,85 @@ test('local custom groups preserve stable membership across renames and safely f
     else globalThis.localStorage = old;
   }
 });
+
+test('legacy /market/api/atlas-* compatibility strips credentials on GET proxy and preserves method/origin on writes', async () => {
+  let forwarded = null;
+  const boundEnv = {
+    ...env,
+    ATLAS_SERVICE: {
+      async fetch(req) {
+        forwarded = {
+          url: req.url,
+          method: req.method,
+          cookie: req.headers.get('cookie'),
+          auth: req.headers.get('authorization'),
+        };
+        return Response.json({ archives: [], isAdmin: false }, { headers: { 'Cache-Control': 'no-store' } });
+      },
+    },
+  };
+  const readRes = await worker.fetch(
+    new Request(origin + '/market/api/atlas-archives?scope=public', {
+      headers: { cookie: 'market_session=' + 'a'.repeat(64), authorization: 'Bearer leak' },
+    }),
+    boundEnv,
+  );
+  assert.equal(readRes.status, 200);
+  assert.equal(readRes.headers.get('deprecation'), 'true');
+  assert.equal(forwarded.url, origin + '/atlas/api/atlas-archives?scope=public');
+  assert.equal(forwarded.cookie, null);
+  assert.equal(forwarded.auth, null);
+
+  // Without service binding, GET safely 308s to same-origin /atlas/api/*
+  const fallbackRead = await request('/market/api/atlas-directory-groups');
+  assert.equal(fallbackRead.status, 308);
+  assert.equal(fallbackRead.headers.get('location'), '/atlas/api/atlas-directory-groups');
+
+  // Cross-origin write rejected before redirect
+  const crossOriginWrite = await worker.fetch(
+    new Request(origin + '/market/api/atlas-archives', {
+      method: 'POST',
+      headers: { origin: 'https://evil.example', 'Content-Type': 'application/json' },
+      body: '{}',
+    }),
+    boundEnv,
+  );
+  assert.equal(crossOriginWrite.status, 403);
+
+  // Same-origin write returns 308 so method + body stay intact and browser switches to Path=/atlas cookie
+  const sameOriginWrite = await worker.fetch(
+    new Request(origin + '/market/api/atlas-archives/order', {
+      method: 'POST',
+      headers: { origin, 'Content-Type': 'application/json', cookie: 'market_session=' + 'a'.repeat(64) },
+      body: JSON.stringify({ ids: ['a'] }),
+    }),
+    boundEnv,
+  );
+  assert.equal(sameOriginWrite.status, 308);
+  assert.equal(sameOriginWrite.headers.get('location'), '/atlas/api/atlas-archives/order');
+  assert.equal(sameOriginWrite.headers.get('cache-control'), 'no-store');
+
+  // Unknown subpaths under /market/api/atlas-* are rejected
+  assert.equal((await request('/market/api/atlas-unknown')).status, 404);
+});
+
+test('preview environment adds noindex headers and wrangler.json isolates preview worker, routes, service and D1', async () => {
+  const previewRes = await worker.fetch(new Request('https://preview.poe2.page/market/api/archives'), {
+    ...env,
+    APP_ENV: 'preview',
+  });
+  assert.equal(previewRes.status, 200);
+  assert.equal(previewRes.headers.get('x-robots-tag'), 'noindex, nofollow');
+  assert.equal(previewRes.headers.get('x-poe2-environment'), 'preview');
+
+  const { readFileSync: readWrangler } = await import('node:fs');
+  const cfg = JSON.parse(readWrangler(new URL('./wrangler.json', import.meta.url), 'utf8'));
+  assert.equal(cfg.preview_urls, false);
+  assert.ok(cfg.env?.preview, 'env.preview must exist');
+  assert.notEqual(cfg.env.preview.name, cfg.name);
+  assert.equal(cfg.env.preview.vars.APP_ENV, 'preview');
+  assert.notEqual(cfg.env.preview.d1_databases[0].database_name, cfg.d1_databases[0].database_name);
+  assert.notEqual(cfg.env.preview.d1_databases[0].database_id, cfg.d1_databases[0].database_id);
+  assert.notEqual(cfg.env.preview.services[0].service, cfg.services[0].service);
+  assert.ok(cfg.env.preview.routes.every((r) => r.pattern.startsWith('preview.poe2.page/')));
+});
