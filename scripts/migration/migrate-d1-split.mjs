@@ -545,14 +545,16 @@ function createWranglerAdapter(sourceDbName, freezeUrl = null) {
       if (!m) throw new Error(`Failed to parse database_id for ${dbName}:\n${out}`);
       return m[1];
     },
-    applySchema(dbName, schemaPath, cwd) {
-      runWrangler(['d1', 'execute', dbName, '--remote', '--file', schemaPath], cwd);
+    applySchema(dbName, schemaPath) {
+      // Run from SOURCE_REPO so wrangler resolves the real remote D1 UUID via API
+      // instead of reading an unpatched placeholder database_id from target wrangler.json.
+      runWrangler(['d1', 'execute', dbName, '--remote', '--file', schemaPath], SOURCE_REPO);
     },
-    readTargetTable(dbName, table, columns, cwd) {
-      return queryRemoteRows(dbName, table, columns, cwd);
+    readTargetTable(dbName, table, columns) {
+      return queryRemoteRows(dbName, table, columns, SOURCE_REPO);
     },
-    executeTargetSql(dbName, sqlFilePath, _sqlText, cwd) {
-      runWrangler(['d1', 'execute', dbName, '--remote', '--file', sqlFilePath], cwd);
+    executeTargetSql(dbName, sqlFilePath) {
+      runWrangler(['d1', 'execute', dbName, '--remote', '--file', sqlFilePath], SOURCE_REPO);
     },
   };
 }

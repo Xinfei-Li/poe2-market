@@ -32,7 +32,7 @@
     {
       "binding": "DB",
       "database_name": "poe2-market-db",
-      "database_id": "REPLACE_WITH_D1_ID"
+      "database_id": "33f62c98-cb88-456e-9b8d-63a1b9ccd481"
     }
   ],
   "env": {
@@ -63,7 +63,7 @@
         {
           "binding": "DB",
           "database_name": "poe2-market-preview-db",
-          "database_id": "REPLACE_WITH_PREVIEW_D1_ID"
+          "database_id": "11e1b0c4-a7f3-4e76-a148-bcdebedc1d22"
         }
       ]
     }
