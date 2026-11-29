@@ -26,6 +26,10 @@
     {
       "binding": "ATLAS_SERVICE",
       "service": "poe2-atlas"
+    },
+    {
+      "binding": "HOME_SERVICE",
+      "service": "poe2-page"
     }
   ],
   "d1_databases": [
@@ -57,6 +61,10 @@
         {
           "binding": "ATLAS_SERVICE",
           "service": "poe2-atlas-preview"
+        },
+        {
+          "binding": "HOME_SERVICE",
+          "service": "poe2-page-preview"
         }
       ],
       "d1_databases": [

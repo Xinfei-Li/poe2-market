@@ -975,40 +975,44 @@ test('local custom groups preserve stable membership across renames and safely f
   }
 });
 
-test('legacy /market/api/atlas-* compatibility strips credentials on GET proxy and preserves method/origin on writes', async () => {
-  let forwarded = null;
+test('legacy /market/api/atlas-* compatibility forwards reads and writes via ATLAS_SERVICE with strict cookie filtering', async () => {
+  const calls = [];
   const boundEnv = {
     ...env,
     ATLAS_SERVICE: {
       async fetch(req) {
-        forwarded = {
+        calls.push({
           url: req.url,
           method: req.method,
           cookie: req.headers.get('cookie'),
           auth: req.headers.get('authorization'),
-        };
-        return Response.json({ archives: [], isAdmin: false }, { headers: { 'Cache-Control': 'no-store' } });
+          body: ['GET', 'HEAD'].includes(req.method) ? null : await req.text(),
+        });
+        return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
       },
     },
   };
   const readRes = await worker.fetch(
     new Request(origin + '/market/api/atlas-archives?scope=public', {
-      headers: { cookie: 'market_session=' + 'a'.repeat(64), authorization: 'Bearer leak' },
+      headers: {
+        cookie: 'market_session=' + 'a'.repeat(64) + '; atlas_session=' + 'b'.repeat(64),
+        authorization: 'Bearer leak',
+      },
     }),
     boundEnv,
   );
   assert.equal(readRes.status, 200);
   assert.equal(readRes.headers.get('deprecation'), 'true');
-  assert.equal(forwarded.url, origin + '/atlas/api/atlas-archives?scope=public');
-  assert.equal(forwarded.cookie, null);
-  assert.equal(forwarded.auth, null);
+  assert.equal(calls[0].url, origin + '/atlas/api/atlas-archives?scope=public');
+  assert.equal(calls[0].cookie, 'atlas_session=' + 'b'.repeat(64));
+  assert.equal(calls[0].auth, null);
 
   // Without service binding, GET safely 308s to same-origin /atlas/api/*
   const fallbackRead = await request('/market/api/atlas-directory-groups');
   assert.equal(fallbackRead.status, 308);
   assert.equal(fallbackRead.headers.get('location'), '/atlas/api/atlas-directory-groups');
 
-  // Cross-origin write rejected before redirect
+  // Cross-origin write rejected before forwarding
   const crossOriginWrite = await worker.fetch(
     new Request(origin + '/market/api/atlas-archives', {
       method: 'POST',
@@ -1019,24 +1023,135 @@ test('legacy /market/api/atlas-* compatibility strips credentials on GET proxy a
   );
   assert.equal(crossOriginWrite.status, 403);
 
-  // Same-origin write returns 308 so method + body stay intact and browser switches to Path=/atlas cookie
+  // Same-origin write forwards transparently (preserves POST + JSON body + only atlas_session, NO 308 needed)
+  const payload = JSON.stringify({ ids: ['a'] });
   const sameOriginWrite = await worker.fetch(
     new Request(origin + '/market/api/atlas-archives/order', {
       method: 'POST',
-      headers: { origin, 'Content-Type': 'application/json', cookie: 'market_session=' + 'a'.repeat(64) },
-      body: JSON.stringify({ ids: ['a'] }),
+      headers: {
+        origin,
+        'Content-Type': 'application/json',
+        cookie: 'market_session=' + 'a'.repeat(64) + '; atlas_session=' + 'b'.repeat(64),
+      },
+      body: payload,
     }),
     boundEnv,
   );
-  assert.equal(sameOriginWrite.status, 308);
-  assert.equal(sameOriginWrite.headers.get('location'), '/atlas/api/atlas-archives/order');
-  assert.equal(sameOriginWrite.headers.get('cache-control'), 'no-store');
+  assert.equal(sameOriginWrite.status, 200);
+  assert.equal(calls[1].url, origin + '/atlas/api/atlas-archives/order');
+  assert.equal(calls[1].method, 'POST');
+  assert.equal(calls[1].body, payload);
+  assert.equal(calls[1].cookie, 'atlas_session=' + 'b'.repeat(64));
 
-  // Unknown subpaths under /market/api/atlas-* are rejected
+  // Unknown subpaths under /market/api/* are rejected with 404 JSON
   assert.equal((await request('/market/api/atlas-unknown')).status, 404);
 });
 
-test('preview environment adds noindex headers and wrangler.json isolates preview worker, routes, service and D1', async () => {
+test('legacy home /market/api/navigation*, /guestbook*, /login?next=/admin and /logout?next=/admin bridge cleanly via HOME_SERVICE', async () => {
+  const calls = [];
+  const boundEnv = {
+    ...env,
+    HOME_SERVICE: {
+      async fetch(req) {
+        calls.push({
+          url: req.url,
+          method: req.method,
+          cookie: req.headers.get('cookie'),
+          body: ['GET', 'HEAD'].includes(req.method) ? null : await req.text(),
+        });
+        return Response.json({ proxied: true }, { headers: { 'Cache-Control': 'no-store' } });
+      },
+    },
+  };
+
+  // Legacy /market/navigation-admin canonicalizes to /admin
+  const legacyAdmin = await worker.fetch(new Request(origin + '/market/navigation-admin'), boundEnv);
+  assert.equal(legacyAdmin.status, 303);
+  assert.equal(legacyAdmin.headers.get('location'), '/admin');
+
+  // Navigation catalog GET strips market_session and forwards to /api/navigation/catalog
+  const cat = await worker.fetch(
+    new Request(origin + '/market/api/navigation/catalog', {
+      headers: { cookie: 'market_session=' + 'a'.repeat(64) + '; poe2_admin_session=' + 'c'.repeat(64) },
+    }),
+    boundEnv,
+  );
+  assert.equal(cat.status, 200);
+  assert.equal(calls[0].url, origin + '/api/navigation/catalog');
+  assert.equal(calls[0].cookie, 'poe2_admin_session=' + 'c'.repeat(64));
+
+  // Guestbook POST forwards transparently with body intact (no 308), rejecting cross-origin writes
+  const badGb = await worker.fetch(
+    new Request(origin + '/market/api/guestbook', {
+      method: 'POST',
+      headers: { origin: 'https://evil.example', 'Content-Type': 'application/json' },
+      body: '{"content":"hi"}',
+    }),
+    boundEnv,
+  );
+  assert.equal(badGb.status, 403);
+
+  const okGb = await worker.fetch(
+    new Request(origin + '/market/api/guestbook', {
+      method: 'POST',
+      headers: { origin, 'Content-Type': 'application/json', cookie: 'market_session=' + 'a'.repeat(64) },
+      body: '{"content":"hi"}',
+    }),
+    boundEnv,
+  );
+  assert.equal(okGb.status, 200);
+  assert.equal(calls[1].url, origin + '/api/guestbook');
+  assert.equal(calls[1].method, 'POST');
+  assert.equal(calls[1].body, '{"content":"hi"}');
+  assert.equal(calls[1].cookie, null);
+
+  // POST /market/login with next=/admin forwards directly to HOME_SERVICE /login (no 308!), while market login stays local
+  const homeLogin = await worker.fetch(
+    new Request(origin + '/market/login', {
+      method: 'POST',
+      headers: { origin, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'password=secret&next=%2Fadmin',
+    }),
+    boundEnv,
+  );
+  assert.equal(homeLogin.status, 200);
+  assert.equal(calls[2].url, origin + '/login');
+  assert.equal(calls[2].body, 'password=secret&next=%2Fadmin');
+
+  // POST /market/logout?next=/admin forwards to HOME_SERVICE /logout?next=/admin with only poe2_admin_session
+  const homeLogout = await worker.fetch(
+    new Request(origin + '/market/logout?next=/admin', {
+      method: 'POST',
+      headers: {
+        origin,
+        cookie: 'market_session=' + 'a'.repeat(64) + '; poe2_admin_session=' + 'c'.repeat(64),
+      },
+    }),
+    boundEnv,
+  );
+  assert.equal(homeLogout.status, 200);
+  assert.equal(calls[3].url, origin + '/logout?next=/admin');
+  assert.equal(calls[3].cookie, 'poe2_admin_session=' + 'c'.repeat(64));
+
+  // Normal market login still handled locally by poe2-market
+  count = 0;
+  const marketLogin = await worker.fetch(
+    new Request(origin + '/market/login', {
+      method: 'POST',
+      headers: {
+        origin,
+        'cf-connecting-ip': '203.0.113.10',
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: 'password=test-only-secret&next=%2Fmarket%2F',
+    }),
+    boundEnv,
+  );
+  assert.equal(marketLogin.status, 303);
+  assert.equal(marketLogin.headers.get('location'), '/market/');
+});
+
+test('preview environment adds noindex headers and wrangler.json isolates preview worker, routes, services and D1', async () => {
   const previewRes = await worker.fetch(new Request('https://preview.poe2.page/market/api/archives'), {
     ...env,
     APP_ENV: 'preview',
@@ -1053,6 +1168,10 @@ test('preview environment adds noindex headers and wrangler.json isolates previe
   assert.equal(cfg.env.preview.vars.APP_ENV, 'preview');
   assert.notEqual(cfg.env.preview.d1_databases[0].database_name, cfg.d1_databases[0].database_name);
   assert.notEqual(cfg.env.preview.d1_databases[0].database_id, cfg.d1_databases[0].database_id);
-  assert.notEqual(cfg.env.preview.services[0].service, cfg.services[0].service);
+  assert.equal(cfg.services.length, 2);
+  assert.equal(cfg.env.preview.services.length, 2);
+  for (let i = 0; i < cfg.services.length; i++) {
+    assert.notEqual(cfg.env.preview.services[i].service, cfg.services[i].service);
+  }
   assert.ok(cfg.env.preview.routes.every((r) => r.pattern.startsWith('preview.poe2.page/')));
 });
