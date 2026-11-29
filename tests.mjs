@@ -1151,31 +1151,6 @@ test('legacy home /market/api/navigation*, /guestbook*, /login?next=/admin and /
   assert.equal(marketLogin.headers.get('location'), '/market/');
 });
 
-test('preview environment adds noindex headers and wrangler.json isolates preview worker, routes, services and D1', async () => {
-  const previewRes = await worker.fetch(new Request('https://preview.poe2.page/market/api/archives'), {
-    ...env,
-    APP_ENV: 'preview',
-  });
-  assert.equal(previewRes.status, 200);
-  assert.equal(previewRes.headers.get('x-robots-tag'), 'noindex, nofollow');
-  assert.equal(previewRes.headers.get('x-poe2-environment'), 'preview');
-
-  const { readFileSync: readWrangler } = await import('node:fs');
-  const cfg = JSON.parse(readWrangler(new URL('./wrangler.json', import.meta.url), 'utf8'));
-  assert.equal(cfg.preview_urls, false);
-  assert.ok(cfg.env?.preview, 'env.preview must exist');
-  assert.notEqual(cfg.env.preview.name, cfg.name);
-  assert.equal(cfg.env.preview.vars.APP_ENV, 'preview');
-  assert.notEqual(cfg.env.preview.d1_databases[0].database_name, cfg.d1_databases[0].database_name);
-  assert.notEqual(cfg.env.preview.d1_databases[0].database_id, cfg.d1_databases[0].database_id);
-  assert.equal(cfg.services.length, 2);
-  assert.equal(cfg.env.preview.services.length, 2);
-  for (let i = 0; i < cfg.services.length; i++) {
-    assert.notEqual(cfg.env.preview.services[i].service, cfg.services[i].service);
-  }
-  assert.ok(cfg.env.preview.routes.every((r) => r.pattern.startsWith('preview.poe2.page/')));
-});
-
 test('route patterns match query strings on bare /market and worker rejects similar-prefix illegal paths', async () => {
   const bareQuery = await request('/market?source=bookmark&x=1');
   assert.equal(bareQuery.status, 308);
@@ -1192,12 +1167,13 @@ test('route patterns match query strings on bare /market and worker rejects simi
 
   const { readFileSync: readWrangler } = await import('node:fs');
   const cfg = JSON.parse(readWrangler(new URL('./wrangler.json', import.meta.url), 'utf8'));
-  for (const list of [cfg.routes, cfg.env.preview.routes]) {
-    assert.ok(list.length > 0);
-    for (const r of list) {
-      assert.ok(r.pattern.endsWith('*'), `route must end with * to match query strings: ${r.pattern}`);
-      assert.ok(!r.pattern.includes('?'), `route must not contain ?: ${r.pattern}`);
-    }
+  assert.equal(cfg.preview_urls, false);
+  assert.equal(cfg.env?.preview, undefined);
+  assert.equal(cfg.services.length, 2);
+  assert.ok(cfg.routes.length > 0);
+  for (const r of cfg.routes) {
+    assert.ok(r.pattern.endsWith('*'), `route must end with * to match query strings: ${r.pattern}`);
+    assert.ok(!r.pattern.includes('?'), `route must not contain ?: ${r.pattern}`);
   }
 });
 
