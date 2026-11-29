@@ -143,6 +143,7 @@ test('1. happy path migrates rows, verifies SHA-256 content hashes, writes journ
   const h = createHarness(t, {
     seedSource(db) {
       db.prepare("INSERT INTO archives VALUES('m1','戒指','{\"items\":[\"O''Brien\"]}',100)").run();
+      db.prepare("INSERT INTO directory_config VALUES(1,'[{\"id\":\"其他\",\"name\":\"其他\"}]',2)").run();
       db.prepare("INSERT INTO atlas_archives VALUES('a1','{\"title\":\"刷图\"}',200)").run();
       db.prepare("INSERT INTO atlas_directory_config VALUES(1,'[{\"id\":\"其他\",\"name\":\"其他\"}]',3)").run();
     },
@@ -358,6 +359,7 @@ test('8. verifyCutover proves 3-way SHA-256 match and catches late writes into s
   });
   assert.equal(verified.status, 'cutover_verified');
   assert.equal(verified.report.archives.threeWayMatch, true);
+  assert.equal(verified.report.directory_config.threeWayMatch, true);
 
   // Late write slips into old source DB before route takeover completes -> FAIL-CLOSED!
   h.sourceDb.prepare("INSERT INTO archives VALUES('m-late','晚到写入','{}',999)").run();

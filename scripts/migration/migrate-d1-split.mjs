@@ -32,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 
 export const REQUIRED_TABLES = {
   archives: ['id', 'title', 'data', 'updated_at'],
+  directory_config: ['id', 'data', 'revision'],
   atlas_archives: ['id', 'data', 'updated_at'],
   atlas_directory_config: ['id', 'data', 'revision'],
 };
@@ -275,6 +276,7 @@ export function runMigration(adapter, options) {
     journal.phase = 'import_targets';
     const plan = [
       { targetKey: 'market', dbName: marketDbName, cwd: marketDir, table: 'archives' },
+      { targetKey: 'market', dbName: marketDbName, cwd: marketDir, table: 'directory_config' },
       { targetKey: 'atlas', dbName: atlasDbName, cwd: atlasDir, table: 'atlas_archives' },
       { targetKey: 'atlas', dbName: atlasDbName, cwd: atlasDir, table: 'atlas_directory_config' },
     ];
@@ -414,6 +416,7 @@ export function verifyCutover(adapter, journalPath, options = {}) {
   const sourceNow = adapter.readSourceSnapshot();
   const plan = [
     { dbName: marketDbName, cwd: marketDir, table: 'archives' },
+    { dbName: marketDbName, cwd: marketDir, table: 'directory_config' },
     { dbName: atlasDbName, cwd: atlasDir, table: 'atlas_archives' },
     { dbName: atlasDbName, cwd: atlasDir, table: 'atlas_directory_config' },
   ];
