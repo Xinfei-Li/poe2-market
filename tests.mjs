@@ -1217,3 +1217,50 @@ test('MIGRATION_READ_ONLY blocks market writes with 503 while keeping reads open
   assert.equal(postRes.headers.get('x-poe2-tools-write-frozen'), '1');
   assert.equal((await postRes.json()).code, 'MIGRATION_READ_ONLY');
 });
+
+test('legacy atlas /market/login?next=/atlas/ and /market/logout?next=/atlas/ bridge via ATLAS_SERVICE', async () => {
+  const calls = [];
+  const boundEnv = {
+    ...env,
+    ATLAS_SERVICE: {
+      async fetch(req) {
+        calls.push({
+          url: req.url,
+          method: req.method,
+          cookie: req.headers.get('cookie'),
+          body: ['GET', 'HEAD'].includes(req.method) ? null : await req.text(),
+        });
+        return new Response('ok', { status: 200 });
+      },
+    },
+  };
+  const g = await worker.fetch(new Request(origin + '/market/login?next=/atlas/'), boundEnv);
+  assert.equal(g.status, 200);
+  assert.equal(calls[0].url, origin + '/atlas/login?next=/atlas/');
+
+  const p = await worker.fetch(
+    new Request(origin + '/market/login', {
+      method: 'POST',
+      headers: { origin, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'password=secret&next=%2Fmarket%2Fatlas%2F',
+    }),
+    boundEnv,
+  );
+  assert.equal(p.status, 200);
+  assert.equal(calls[1].url, origin + '/atlas/login');
+  assert.equal(calls[1].body, 'password=secret&next=%2Fmarket%2Fatlas%2F');
+
+  const lo = await worker.fetch(
+    new Request(origin + '/market/logout?next=/atlas/', {
+      method: 'POST',
+      headers: {
+        origin,
+        cookie: 'market_session=' + 'a'.repeat(64) + '; atlas_session=' + 'b'.repeat(64),
+      },
+    }),
+    boundEnv,
+  );
+  assert.equal(lo.status, 200);
+  assert.equal(calls[2].url, origin + '/atlas/logout?next=/atlas/');
+  assert.equal(calls[2].cookie, 'atlas_session=' + 'b'.repeat(64));
+});

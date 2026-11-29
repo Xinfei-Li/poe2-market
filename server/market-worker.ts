@@ -12,6 +12,8 @@ const LEGACY_ATLAS_API_PATHS = new Set([
 ]);
 
 const HOME_ADMIN_NEXT_PATHS = new Set(['/admin', '/admin/', '/market/navigation-admin', '/market/navigation-admin/']);
+const isLegacyAtlasNextPath = (v: string | null) =>
+  v === '/atlas' || v === '/atlas/' || v === '/atlas/editor' || v === '/atlas/editor/' || v === '/market/atlas' || v === '/market/atlas/';
 
 /** Filter cookies to an explicit allowlist so market_session never leaks across workers. */
 function filterCookieHeader(cookieHeader: string | null, allowedNames: string[]): string | null {
@@ -116,9 +118,10 @@ async function handleLegacyHomeCompat(req: Request, env: any, url: URL): Promise
     return json({ error: '主站服务桥接未配置，请刷新页面后重试。' }, 503);
   }
 
-  // 3. Legacy home admin login / logout targeting /admin (without breaking /market/login for market!)
+  // 3. Legacy home admin & atlas login / logout bridging (without breaking /market/login for market!)
   if (p === '/market/login') {
-    if (req.method === 'GET' && HOME_ADMIN_NEXT_PATHS.has(url.searchParams.get('next') ?? '')) {
+    const queryNext = url.searchParams.get('next') ?? '';
+    if (req.method === 'GET' && HOME_ADMIN_NEXT_PATHS.has(queryNext)) {
       const targetUrl = new URL('/login?next=/admin', url.origin);
       if (env?.HOME_SERVICE && typeof env.HOME_SERVICE.fetch === 'function') {
         return await forwardViaService(env.HOME_SERVICE, req, targetUrl, ['poe2_admin_session']);
@@ -128,31 +131,59 @@ async function handleLegacyHomeCompat(req: Request, env: any, url: URL): Promise
         headers: { Location: '/login?next=/admin', 'Cache-Control': 'no-store' },
       });
     }
+    if (req.method === 'GET' && isLegacyAtlasNextPath(queryNext)) {
+      const targetUrl = new URL('/atlas/login?next=/atlas/', url.origin);
+      if (env?.ATLAS_SERVICE && typeof env.ATLAS_SERVICE.fetch === 'function') {
+        return await forwardViaService(env.ATLAS_SERVICE, req, targetUrl, ['atlas_session']);
+      }
+      return new Response(null, {
+        status: 303,
+        headers: { Location: '/atlas/login?next=/atlas/', 'Cache-Control': 'no-store' },
+      });
+    }
     if (req.method === 'POST') {
       const cloned = req.clone();
       const raw = await cloned.text();
-      if (raw.length <= 2000 && HOME_ADMIN_NEXT_PATHS.has(new URLSearchParams(raw).get('next') ?? '')) {
-        if (req.headers.get('origin') !== url.origin) return json({ error: '无效来源' }, 403);
-        const targetUrl = new URL('/login', url.origin);
-        if (env?.HOME_SERVICE && typeof env.HOME_SERVICE.fetch === 'function') {
-          return await forwardViaService(env.HOME_SERVICE, req, targetUrl, ['poe2_admin_session'], raw);
+      if (raw.length <= 2000) {
+        const formNext = new URLSearchParams(raw).get('next') ?? '';
+        if (HOME_ADMIN_NEXT_PATHS.has(formNext)) {
+          if (req.headers.get('origin') !== url.origin) return json({ error: '无效来源' }, 403);
+          const targetUrl = new URL('/login', url.origin);
+          if (env?.HOME_SERVICE && typeof env.HOME_SERVICE.fetch === 'function') {
+            return await forwardViaService(env.HOME_SERVICE, req, targetUrl, ['poe2_admin_session'], raw);
+          }
+          return json({ error: '主站登录桥接未配置，请访问 /login 登录后台。' }, 503);
         }
-        return json({ error: '主站登录桥接未配置，请访问 /login 登录后台。' }, 503);
+        if (isLegacyAtlasNextPath(formNext)) {
+          if (req.headers.get('origin') !== url.origin) return json({ error: '无效来源' }, 403);
+          const targetUrl = new URL('/atlas/login', url.origin);
+          if (env?.ATLAS_SERVICE && typeof env.ATLAS_SERVICE.fetch === 'function') {
+            return await forwardViaService(env.ATLAS_SERVICE, req, targetUrl, ['atlas_session'], raw);
+          }
+          return json({ error: '异界天赋登录桥接未配置，请访问 /atlas/login 登录。' }, 503);
+        }
       }
     }
   }
 
-  if (
-    p === '/market/logout' &&
-    req.method === 'POST' &&
-    HOME_ADMIN_NEXT_PATHS.has(url.searchParams.get('next') ?? '')
-  ) {
-    if (req.headers.get('origin') !== url.origin) return json({ error: '无效来源' }, 403);
-    const targetUrl = new URL('/logout?next=/admin', url.origin);
-    if (env?.HOME_SERVICE && typeof env.HOME_SERVICE.fetch === 'function') {
-      return await forwardViaService(env.HOME_SERVICE, req, targetUrl, ['poe2_admin_session']);
+  if (p === '/market/logout' && req.method === 'POST') {
+    const queryNext = url.searchParams.get('next') ?? '';
+    if (HOME_ADMIN_NEXT_PATHS.has(queryNext)) {
+      if (req.headers.get('origin') !== url.origin) return json({ error: '无效来源' }, 403);
+      const targetUrl = new URL('/logout?next=/admin', url.origin);
+      if (env?.HOME_SERVICE && typeof env.HOME_SERVICE.fetch === 'function') {
+        return await forwardViaService(env.HOME_SERVICE, req, targetUrl, ['poe2_admin_session']);
+      }
+      return json({ error: '主站退出桥接未配置，请刷新页面后重试。' }, 503);
     }
-    return json({ error: '主站退出桥接未配置，请刷新页面后重试。' }, 503);
+    if (isLegacyAtlasNextPath(queryNext)) {
+      if (req.headers.get('origin') !== url.origin) return json({ error: '无效来源' }, 403);
+      const targetUrl = new URL('/atlas/logout?next=/atlas/', url.origin);
+      if (env?.ATLAS_SERVICE && typeof env.ATLAS_SERVICE.fetch === 'function') {
+        return await forwardViaService(env.ATLAS_SERVICE, req, targetUrl, ['atlas_session']);
+      }
+      return json({ error: '异界天赋退出桥接未配置，请刷新页面后重试。' }, 503);
+    }
   }
 
   return null;
